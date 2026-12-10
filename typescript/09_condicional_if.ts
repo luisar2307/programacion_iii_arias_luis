@@ -18,7 +18,7 @@ if(nivelAmenaza<100){
 
 console.log(`Nivel de amenaza: ${nivelAmenaza}, Clasificación: ${clasificacion}`);
 
-const energia:nuber=7000;
+const energia:number=7000;
 const consumoVuelo:number=3000;
 const reservaEnergia:number=1000;
 
@@ -30,5 +30,5 @@ console.log(`Estado de vuelo ${estadoVuelo}`);
 const produccionSensor:number|null=null;
 const produccionEmergencia:Number=1500;
 
-const produccionEstimada:number=produccionSensor ?? produccionEmergencia;
+const produccionEstimada:Number=produccionSensor ?? produccionEmergencia;
 console.log(`Produccion estimada ${produccionEstimada}`)
