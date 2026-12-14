@@ -1,4 +1,4 @@
-// Autor: Luis Arias
+ // Autor: Luis Arias
 let pulsaciones=[72,80,95,88];
 let posicion=2;
 let nuevoValor=75;
