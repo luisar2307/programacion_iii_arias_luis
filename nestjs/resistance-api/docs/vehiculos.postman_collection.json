@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "API Vehiculos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "vehiculoId", "value": "PEGA-AQUI-UN-ID" }
+  ],
+  "item": [
+    {
+      "name": "01 - Listar todos",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "const body = pm.response.json();",
+        "const lista = Array.isArray(body) ? body : (body.data || []);",
+        "const vehiculo = lista.find(v => v.placa === 'PBA-1234') || lista[0];",
+        "if (vehiculo) pm.collectionVariables.set('vehiculoId', vehiculo.id);"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos" }
+    },
+    {
+      "name": "02 - Crear uno nuevo",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"placa\": \"IBA-4455\",\n  \"marca\": \"Mazda\",\n  \"modelo\": \"CX-5\",\n  \"anio\": 2023,\n  \"color\": \"Azul\",\n  \"precio\": 32500.50\n}" },
+        "url": "{{baseUrl}}/vehiculos"
+      }
+    },
+    {
+      "name": "03 - Placa repetida (409)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 409', () => pm.response.to.have.status(409));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"placa\": \"PBA-1234\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Yaris\",\n  \"anio\": 2021,\n  \"color\": \"Negro\",\n  \"precio\": 15000\n}" },
+        "url": "{{baseUrl}}/vehiculos"
+      }
+    },
+    {
+      "name": "04 - Placa con formato invalido (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"placa\": \"12-ABCD\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Yaris\",\n  \"anio\": 2021,\n  \"color\": \"Negro\",\n  \"precio\": 15000\n}" },
+        "url": "{{baseUrl}}/vehiculos"
+      }
+    },
+    {
+      "name": "05 - Campo no declarado (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"placa\": \"XYZ-7788\",\n  \"marca\": \"Ford\",\n  \"modelo\": \"Ranger\",\n  \"anio\": 2021,\n  \"color\": \"Blanco\",\n  \"precio\": 29000,\n  \"descuentoSecreto\": 9999\n}" },
+        "url": "{{baseUrl}}/vehiculos"
+      }
+    },
+    {
+      "name": "06 - Varios errores a la vez (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"placa\": \"nope\",\n  \"marca\": \"X\",\n  \"modelo\": \"\",\n  \"anio\": 1800,\n  \"color\": \"ab\",\n  \"precio\": -5\n}" },
+        "url": "{{baseUrl}}/vehiculos"
+      }
+    },
+    {
+      "name": "07 - Filtrar por marca",
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos?marca=Toyota" }
+    },
+    {
+      "name": "08 - Rango de anios, disponibles, precio DESC",
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos?anioMin=2019&anioMax=2023&disponible=true&ordenarPor=precio&orden=DESC" }
+    },
+    {
+      "name": "09 - Busqueda libre",
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos?buscar=sport" }
+    },
+    {
+      "name": "10 - ordenarPor invalido (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos?ordenarPor=color" }
+    },
+    {
+      "name": "11 - Resumen agregado",
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos/resumen" }
+    },
+    {
+      "name": "12 - Buscar por placa",
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos/placa/pba1234" }
+    },
+    {
+      "name": "13 - PATCH precio y disponibilidad",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"precio\": 17900,\n  \"disponible\": false\n}" },
+        "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}"
+      }
+    },
+    {
+      "name": "14 - PUT objeto completo",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"placa\": \"PBA-1234\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Corolla Cross\",\n  \"anio\": 2021,\n  \"color\": \"Plata\",\n  \"precio\": 21000,\n  \"disponible\": true\n}" },
+        "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}"
+      }
+    },
+    {
+      "name": "15 - PUT incompleto (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "options": { "raw": { "language": "json" } }, "raw": "{\n  \"precio\": 21000\n}" },
+        "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}"
+      }
+    },
+    {
+      "name": "16 - id que no es UUID (400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 400', () => pm.response.to.have.status(400));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos/abc" }
+    },
+    {
+      "name": "17 - UUID inexistente (404)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 404', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehiculos/00000000-0000-4000-8000-000000000000" }
+    },
+    {
+      "name": "18 - Eliminar (204)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 204', () => pm.response.to.have.status(204));"] } }],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/vehiculos/{{vehiculoId}}" }
+    }
+  ]
+}
