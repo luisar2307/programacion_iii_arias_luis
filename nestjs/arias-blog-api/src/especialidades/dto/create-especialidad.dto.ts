@@ -1,0 +1,17 @@
+// src/especialidades/dto/create-especialidad.dto.ts
+import { IsBoolean, IsOptional, IsString, Length } from 'class-validator';
+
+export class CreateEspecialidadDto {
+  @IsString()
+  @Length(2, 80, { message: 'El nombre debe tener entre 2 y 80 caracteres' })
+  nombre!: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 500)
+  descripcion?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  activa?: boolean;
+}
